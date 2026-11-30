@@ -25,7 +25,12 @@
 
 #include "key_sampling.h"
 
-// Static variables to store terminal state
+/**
+ * @file key_sampling.c
+ * @brief Implementation of terminal raw mode and non-blocking key sampling
+ */
+
+/** Non-zero while the terminal is in raw mode (set by initialize_terminal()). */
 static int terminal_initialized = 0;
 
 void initialize_terminal()
@@ -33,6 +38,7 @@ void initialize_terminal()
     if(!terminal_initialized) {
         static struct termios current_termios;
         tcgetattr(STDIN_FILENO, &current_termios);
+        // Turn off line buffering and echo so keys arrive one at a time, silently
         current_termios.c_lflag &= ~(ICANON | ECHO);
         tcsetattr(STDIN_FILENO, TCSAFLUSH, &current_termios);
         terminal_initialized = 1;
@@ -44,6 +50,7 @@ void restore_terminal()
     if (terminal_initialized) {
         static struct termios current_termios;
         tcgetattr(STDIN_FILENO, &current_termios);
+        // Turn line buffering and echo back on
         current_termios.c_lflag |= (ICANON | ECHO);
         tcsetattr(STDIN_FILENO, TCSANOW, &current_termios);
         terminal_initialized = 0;
@@ -52,12 +59,12 @@ void restore_terminal()
 
 int read_key()
 {
-    // Initialize terminal settings on first call
+    // Refuse to read until the terminal is in raw mode
     if (!terminal_initialized) {
         return -2; // Terminal not initialized
     }
 
-    // Check if bytes are available in the keyboard buffer
+    // Ask the kernel how many bytes are waiting, so getchar() never blocks
     int bytes_available;
     ioctl(STDIN_FILENO, FIONREAD, &bytes_available);
     if (bytes_available > 0) {

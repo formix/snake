@@ -20,38 +20,72 @@
 
 /**
  * @file key_sampling.h
- * @brief Terminal setup and non-blocking keyboard sampling
+ * @brief Terminal raw mode and non-blocking keyboard sampling
  *
- * This module switches the terminal to raw input mode, samples the keyboard
- * without blocking, and restores the terminal to its original state.
+ * This module lets the game loop poll the keyboard without ever blocking,
+ * so the snake keeps moving whether or not a key is pressed.
+ *
+ * Typical usage:
+ * @code
+ * initialize_terminal();
+ * while (playing) {
+ *     int key = read_key();   // -1 when no key is waiting
+ *     if (key >= 0) {
+ *         // handle key
+ *     }
+ *     // update and render the game
+ * }
+ * restore_terminal();
+ * @endcode
+ *
+ * @note The module relies on POSIX @c termios and the @c FIONREAD ioctl,
+ *       so it only works on Unix-like systems (Linux, macOS, WSL).
+ * @note The terminal state is global: only one initialization is active at
+ *       a time, and calling initialize_terminal() twice has no extra effect.
  */
 
 #ifndef KEY_SAMPLING_H
 #define KEY_SAMPLING_H
 
 /**
- * @brief Initialize the terminal for raw input mode
+ * @brief Switch the terminal to raw input mode
  *
- * Configures the terminal to disable canonical mode and echo,
- * allowing character-by-character input without waiting for Enter.
+ * Disables canonical mode (@c ICANON) and echo (@c ECHO) on standard input,
+ * so each keypress is available immediately, without waiting for Enter, and
+ * is not printed on screen. Pending input is discarded (@c TCSAFLUSH).
+ *
+ * Must be called before read_key(). Calling it again while the terminal is
+ * already initialized does nothing.
+ *
+ * @see restore_terminal()
  */
 void initialize_terminal();
 
 /**
- * @brief Restore the terminal to its original state
+ * @brief Restore the terminal to its normal input mode
  *
- * Restores terminal settings that were modified by initialize_terminal().
- * Should be called before program exit.
+ * Re-enables canonical mode and echo on standard input, undoing
+ * initialize_terminal(). Must be called before the program exits, otherwise
+ * the user's shell is left without echo. Does nothing if the terminal is
+ * not initialized.
+ *
+ * @see initialize_terminal()
  */
 void restore_terminal();
 
 /**
- * @brief Read a single keypress from the terminal
+ * @brief Sample the keyboard without blocking
  *
- * Reads keyboard input in non-blocking mode and maps arrow keys
- * to corresponding direction values.
+ * Checks how many bytes are waiting on standard input. If at least one is
+ * available, reads and returns a single byte; otherwise returns immediately.
  *
- * @return Character code or direction constant for arrow keys, -1 if no input, -2 if the terminal is not initialized
+ * Keys that produce several bytes (such as arrow keys, which send an escape
+ * sequence like @c "\033[A") are returned one byte per call: the first
+ * call returns 27 (ESC).
+ *
+ * @return The byte read (0 to 255) when a key is waiting,
+ *         -1 when no key is waiting,
+ *         -2 when initialize_terminal() has not been called.
  */
 int read_key();
 
