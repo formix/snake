@@ -26,7 +26,6 @@
 
 #include "snake.h"
 #include "asciiart.h"
-#include <bits/getopt_core.h>
 
 
 
