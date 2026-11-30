@@ -13,7 +13,7 @@ CFLAGS += $(DEBUG_FLAGS)
 endif
 
 # Source files
-SRCS = $(SRCDIR)/main.c $(SRCDIR)/snake.c $(SRCDIR)/asciiart.c
+SRCS = $(SRCDIR)/main.c $(SRCDIR)/snake.c $(SRCDIR)/asciiart.c $(SRCDIR)/key_sampling.c
 OBJS = $(SRCS:$(SRCDIR)/%.c=$(OUTDIR)/%.o)
 
 # Default target
@@ -70,6 +70,7 @@ debug:
 	$(MAKE) DEBUG=1
 
 # Dependencies
-$(OUTDIR)/main.o: $(SRCDIR)/main.c $(SRCDIR)/snake.h $(SRCDIR)/asciiart.h
+$(OUTDIR)/main.o: $(SRCDIR)/main.c $(SRCDIR)/snake.h $(SRCDIR)/asciiart.h $(SRCDIR)/key_sampling.h
 $(OUTDIR)/snake.o: $(SRCDIR)/snake.c $(SRCDIR)/snake.h $(SRCDIR)/asciiart.h
 $(OUTDIR)/asciiart.o: $(SRCDIR)/asciiart.c $(SRCDIR)/asciiart.h
+$(OUTDIR)/key_sampling.o: $(SRCDIR)/key_sampling.c $(SRCDIR)/key_sampling.h

@@ -86,10 +86,12 @@ The executable will be created in the `out/` directory as `out/snake`.
 .
 ├── src/
 │   ├── main.c          # Main game loop and initialization
-│   ├── snake.c         # Snake logic, collision detection, and terminal handling
+│   ├── snake.c         # Snake logic and collision detection
 │   ├── snake.h         # Snake module header
 │   ├── asciiart.c      # ANSI/VT100 terminal rendering functions
 │   ├── asciiart.h      # ASCII art module header
+│   ├── key_sampling.c  # Terminal raw mode and non-blocking keyboard sampling
+│   ├── key_sampling.h  # Key sampling module header
 │   └── version.h       # Version information
 ├── Makefile            # Build configuration
 ├── LICENSE.txt         # GNU GPL v3 license
