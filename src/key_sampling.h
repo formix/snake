@@ -38,8 +38,11 @@
  * restore_terminal();
  * @endcode
  *
- * @note The module relies on POSIX @c termios and the @c FIONREAD ioctl,
- *       so it only works on Unix-like systems (Linux, macOS, WSL).
+ * @note Works on Linux, macOS and Windows. The platform is selected at
+ *       compile time inside key_sampling.c: POSIX @c termios and the
+ *       @c FIONREAD ioctl on Linux and macOS, the Win32 console API and
+ *       @c conio.h on Windows. Code using this header needs no
+ *       platform-specific directive.
  * @note The terminal state is global: only one initialization is active at
  *       a time, and calling initialize_terminal() twice has no extra effect.
  */
@@ -50,9 +53,13 @@
 /**
  * @brief Switch the terminal to raw input mode
  *
- * Disables canonical mode (@c ICANON) and echo (@c ECHO) on standard input,
- * so each keypress is available immediately, without waiting for Enter, and
- * is not printed on screen. Pending input is discarded (@c TCSAFLUSH).
+ * Disables line buffering and echo on standard input, so each keypress is
+ * available immediately, without waiting for Enter, and is not printed on
+ * screen. Keys typed before the call are discarded. The original settings
+ * are saved so restore_terminal() can put them back exactly.
+ *
+ * On Windows, also enables ANSI/VT100 sequence processing on the console
+ * output, which the game relies on for rendering.
  *
  * Must be called before read_key(). Calling it again while the terminal is
  * already initialized does nothing.
@@ -64,8 +71,8 @@ void initialize_terminal();
 /**
  * @brief Restore the terminal to its normal input mode
  *
- * Re-enables canonical mode and echo on standard input, undoing
- * initialize_terminal(). Must be called before the program exits, otherwise
+ * Puts back the terminal settings saved by initialize_terminal(), which
+ * re-enables line buffering and echo. Must be called before the program exits, otherwise
  * the user's shell is left without echo. Does nothing if the terminal is
  * not initialized.
  *
@@ -76,12 +83,13 @@ void restore_terminal();
 /**
  * @brief Sample the keyboard without blocking
  *
- * Checks how many bytes are waiting on standard input. If at least one is
- * available, reads and returns a single byte; otherwise returns immediately.
+ * Checks whether a key is waiting on standard input. If so, reads and
+ * returns a single byte; otherwise returns immediately.
  *
- * Keys that produce several bytes (such as arrow keys, which send an escape
- * sequence like @c "\033[A") are returned one byte per call: the first
- * call returns 27 (ESC).
+ * Keys that produce several bytes are returned one byte per call. Their
+ * encoding depends on the platform: on Linux and macOS, arrow keys send an
+ * escape sequence like @c "\033[A", so the first call returns 27 (ESC); on
+ * Windows, they send a 0 or 224 prefix followed by a scan code.
  *
  * @return The byte read (0 to 255) when a key is waiting,
  *         -1 when no key is waiting,

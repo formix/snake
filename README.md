@@ -16,8 +16,8 @@ A classic terminal-based Snake game written in C with ANSI/VT100 escape sequence
 
 ## Requirements
 
-- GCC compiler
-- Linux/Unix terminal with ANSI/VT100 support
+- GCC compiler (on Windows: MinGW-w64, for example through MSYS2)
+- Terminal with ANSI/VT100 support (Linux, macOS, or Windows 10+ console)
 - Make build system
 
 ## Building
