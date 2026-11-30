@@ -19,9 +19,7 @@
  *****************************************************************************/
 
 #include <stdlib.h>
-#include <termios.h>
 #include <unistd.h>
-#include <sys/ioctl.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
@@ -292,48 +290,6 @@ int pick_number_of_segments()
     } else {
         return 3; // 34%
     }
-}
-
-// Static variables to store terminal state
-static int terminal_initialized = 0;
-
-void initialize_terminal()
-{
-    if(!terminal_initialized) {
-        static struct termios current_termios;
-        tcgetattr(STDIN_FILENO, &current_termios);
-        current_termios.c_lflag &= ~(ICANON | ECHO);
-        tcsetattr(STDIN_FILENO, TCSAFLUSH, &current_termios);
-        terminal_initialized = 1;
-    }
-}
-
-void restore_terminal()
-{
-    if (terminal_initialized) {
-        static struct termios current_termios;
-        tcgetattr(STDIN_FILENO, &current_termios);
-        current_termios.c_lflag |= (ICANON | ECHO);
-        tcsetattr(STDIN_FILENO, TCSANOW, &current_termios);
-        terminal_initialized = 0;
-    }
-}
-
-int read_key()
-{
-    // Initialize terminal settings on first call
-    if (!terminal_initialized) {
-        return -2; // Terminal not initialized
-    }
-
-    // Check if bytes are available in the keyboard buffer
-    int bytes_available;
-    ioctl(STDIN_FILENO, FIONREAD, &bytes_available);
-    if (bytes_available > 0) {
-        return getchar();
-    }
-
-    return -1; // No key pressed
 }
 
 void draw_playfield(int height, int width) {

@@ -27,6 +27,7 @@
 #include "version.h"
 #include "asciiart.h"
 #include "snake.h"
+#include "key_sampling.h"
 
 
 

@@ -75,32 +75,6 @@ typedef enum Direction Direction;
 void parse_options(int argc, char **argv, int *playfield_height, int *playfield_width);
 
 /**
- * @brief Initialize the terminal for raw input mode
- *
- * Configures the terminal to disable canonical mode and echo,
- * allowing character-by-character input without waiting for Enter.
- */
-void initialize_terminal();
-
-/**
- * @brief Restore the terminal to its original state
- *
- * Restores terminal settings that were modified by initialize_terminal().
- * Should be called before program exit.
- */
-void restore_terminal();
-
-/**
- * @brief Read a single keypress from the terminal
- *
- * Reads keyboard input in non-blocking mode and maps arrow keys
- * to corresponding direction values.
- *
- * @return Character code or direction constant for arrow keys, -1 if no input, -2 if the terminal is not initialized
- */
-int read_key();
-
-/**
  * @brief Draw the playfield border
  *
  * Draws the rectangular border around the playfield using box drawing characters.
